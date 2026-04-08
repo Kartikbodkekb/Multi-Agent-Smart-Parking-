@@ -1,0 +1,101 @@
+spec_version: 1
+name: smart_parking_env
+type: space
+runtime: fastapi
+app: server.app:app
+port: 8000
+
+version: "1.0.0"
+description: >
+  Multi-agent simulation of urban parking in congested Indian market areas
+  (Tulshibaug, Dagdusheth Halwai Ganpati Temple, Pimpri Market). An AI agent
+  must navigate traffic, competition, fuel limits, and dynamic events to find
+  parking efficiently. Three tasks: easy (residential), medium (shopping),
+  hard (market/festival).
+
+authors:
+  - Kartik Kishor Bodke
+  - Atharv Rajaram Kirulkar
+
+tags:
+  - urban
+  - parking
+  - multi-agent
+  - india
+  - real-world
+  - navigation
+  - resource-management
+
+tasks:
+  - id: easy
+    name: Residential Area
+    difficulty: easy
+    description: Low traffic, high parking availability. Goal is fast parking.
+    max_steps: 20
+
+  - id: medium
+    name: Shopping Area
+    difficulty: medium
+    description: Moderate traffic, limited slots. Balance time and cost.
+    max_steps: 30
+
+  - id: hard
+    name: Urban Market / Festival
+    difficulty: hard
+    description: >
+      Very high traffic, scarce slots, festival conditions (Tulshibaug /
+      Dagdusheth). Frequent crowd spikes and road blocks. Strategic survival.
+    max_steps: 40
+
+action_space:
+  type: discrete
+  actions:
+    - move_to_nearby
+    - move_to_far
+    - explore_random
+    - wait
+    - leave_area
+
+observation_space:
+  type: structured
+  fields:
+    - zone_type
+    - time_of_day
+    - day_type
+    - is_festival
+    - traffic_level
+    - competition_level
+    - nearby_slots
+    - nearby_distance
+    - nearby_price
+    - nearby_type
+    - nearby_facilities
+    - far_slots
+    - far_distance
+    - far_price
+    - far_type
+    - far_facilities
+    - crowd_spike
+    - road_blocked
+    - fuel_level
+    - time_elapsed
+    - last_action_result
+    - parked
+    - price_paid
+
+reward:
+  type: continuous
+  range: [-2.0, 1.5]
+  description: >
+    Continuous reward signal. Positive for parking success (+1.0) and smart
+    movement (+0.1). Penalties for traffic (-0.1), blocked roads (-0.2),
+    waiting (-0.05), fuel use (-0.02/step), and time (-0.01/step).
+
+grading:
+  formula: >
+    score = 0.4 * success + 0.2 * time_efficiency + 0.2 * fuel_efficiency + 0.2 * cost_efficiency
+  score_range: [0.0, 1.0]
+
+server:
+  port: 8000
+  dockerfile: server/Dockerfile
